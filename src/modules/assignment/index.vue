@@ -7,6 +7,7 @@ const form = ref({
   defaultStrategy: 'FAMILIAR_FIRST',
   familiarValidDays: 30,
   queueLimit: 50,
+  queueEnabled: true,
   noAgentPolicy: 'QUEUE_WITH_AI',
   maxSessionsPerAgent: 5,
   groupOverrides: []
@@ -39,6 +40,9 @@ async function save() {
       </el-form-item>
       <el-form-item label="排队上限">
         <el-input-number v-model="form.queueLimit" :min="1" :max="200" />
+      </el-form-item>
+      <el-form-item label="开启排队">
+        <el-switch v-model="form.queueEnabled" />
       </el-form-item>
       <el-form-item label="无坐席时策略">
         <el-radio-group v-model="form.noAgentPolicy">
