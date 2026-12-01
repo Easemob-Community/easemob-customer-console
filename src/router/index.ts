@@ -22,6 +22,16 @@ const routes = [
         meta: { title: '账号管理', perm: 'account' }
       },
       {
+        path: 'team',
+        component: () => import('@/modules/team/index.vue'),
+        meta: { title: '服务团队', perm: 'team' }
+      },
+      {
+        path: 'vip',
+        component: () => import('@/modules/vip/index.vue'),
+        meta: { title: '专属客户', perm: 'vip' }
+      },
+      {
         path: 'assignment',
         component: () => import('@/modules/assignment/index.vue'),
         meta: { title: '分配策略', perm: 'assignment' }

@@ -13,6 +13,45 @@ const input = ref('')
 const loading = ref(false)
 const imMessageIds = new Set<string>()
 
+const inviteVisible = ref(false)
+const invitableAgents = ref<any[]>([])
+const inviteAgentId = ref('')
+
+const ROLE_LABEL: Record<string, string> = {
+  SUPPORT: '客服',
+  TECH: '技术支持',
+  AFTERSALE: '售后',
+  MANAGER: '客户经理'
+}
+const roleLabel = (role?: string) => ROLE_LABEL[role || 'SUPPORT'] || role || '客服'
+
+async function openInvite() {
+  if (!currentSession.value) return
+  const res = await request.get('/admin/workbench/invitable-agents', {
+    params: { sessionId: currentSession.value.id }
+  })
+  invitableAgents.value = res.code === 0 ? res.data || [] : []
+  inviteAgentId.value = ''
+  inviteVisible.value = true
+}
+
+async function doInvite() {
+  if (!currentSession.value || !inviteAgentId.value) {
+    ElMessage.warning('请选择要邀请的坐席')
+    return
+  }
+  const res = await request.post('/admin/workbench/invite', {
+    sessionId: currentSession.value.id,
+    agentId: inviteAgentId.value
+  })
+  if (res.code === 0) {
+    ElMessage.success('已邀请成员加入协作')
+    inviteVisible.value = false
+  } else {
+    ElMessage.error(res.msg || '邀请失败')
+  }
+}
+
 async function loadSessions() {
   const res = await request.get('/admin/workbench/sessions')
   if (res.code === 0) {
@@ -124,7 +163,16 @@ onUnmounted(() => {
     </div>
     <div class="right">
       <div class="chat-header">
-        {{ currentSession ? currentSession.userAccountId : '请选择会话' }}
+        <span>{{ currentSession ? currentSession.userAccountId : '请选择会话' }}</span>
+        <el-button
+          v-if="currentSession"
+          size="small"
+          type="primary"
+          plain
+          @click="openInvite"
+        >
+          邀请协作
+        </el-button>
       </div>
       <div class="chat-body">
         <template v-if="currentSession">
@@ -135,7 +183,9 @@ onUnmounted(() => {
             :class="{ me: msg.senderType === 'AGENT' }"
           >
             <div class="bubble">
-              <div class="meta">{{ msg.senderType }} · {{ msg.createTime }}</div>
+              <div class="meta">
+                <span v-if="msg.senderType === 'AGENT'">{{ msg.senderId }} · </span>{{ msg.createTime }}
+              </div>
               <div class="content">{{ msg.content }}</div>
             </div>
           </div>
@@ -153,6 +203,22 @@ onUnmounted(() => {
         </el-button>
       </div>
     </div>
+
+    <el-dialog v-model="inviteVisible" title="邀请协作成员" width="420px">
+      <el-select v-model="inviteAgentId" placeholder="选择在线坐席" style="width: 100%">
+        <el-option
+          v-for="a in invitableAgents"
+          :key="a.agentId"
+          :label="`${a.nickname}（${roleLabel(a.role)}）`"
+          :value="a.agentId"
+        />
+      </el-select>
+      <div v-if="invitableAgents.length === 0" class="empty-tip">暂无其他在线坐席</div>
+      <template #footer>
+        <el-button @click="inviteVisible = false">取消</el-button>
+        <el-button type="primary" @click="doInvite">邀请</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -180,6 +246,9 @@ onUnmounted(() => {
   flex-direction: column;
 }
 .chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   padding: 12px 16px;
   border-bottom: 1px solid #e5e5e5;
   font-weight: 600;

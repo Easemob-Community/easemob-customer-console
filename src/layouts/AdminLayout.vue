@@ -10,6 +10,8 @@ const userStore = useUserStore()
 const menus = [
   { path: '/workbench', title: '坐席工作台', icon: 'ChatDotRound' },
   { path: '/account', title: '账号管理', icon: 'User' },
+  { path: '/team', title: '服务团队', icon: 'UserFilled' },
+  { path: '/vip', title: '专属客户', icon: 'Star' },
   { path: '/assignment', title: '分配策略', icon: 'Share' },
   { path: '/ai', title: 'AI 管理', icon: 'Cpu' },
   { path: '/dashboard', title: '数据看板', icon: 'DataLine' }

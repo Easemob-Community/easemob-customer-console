@@ -8,10 +8,19 @@ interface Agent {
   easemobId: string
   nickname: string
   groupId: number | null
+  role?: string
   maxSessions: number
   status: number
   createTime: string
 }
+
+const ROLE_LABEL: Record<string, string> = {
+  SUPPORT: '客服',
+  TECH: '技术支持',
+  AFTERSALE: '售后',
+  MANAGER: '客户经理'
+}
+const roleLabel = (role?: string) => ROLE_LABEL[role || 'SUPPORT'] || role || '客服'
 
 interface Group {
   id: number
@@ -44,7 +53,7 @@ async function load() {
 }
 
 function openCreate() {
-  form.value = { easemobId: '', nickname: '', groupId: null, maxSessions: 5, status: 1 }
+  form.value = { easemobId: '', nickname: '', groupId: null, role: 'SUPPORT', maxSessions: 5, status: 1 }
   dialogVisible.value = true
 }
 
@@ -104,6 +113,11 @@ onMounted(load)
       <el-table-column label="技能组">
         <template #default="{ row }">{{ groupName(row.groupId) }}</template>
       </el-table-column>
+      <el-table-column label="角色" width="110">
+        <template #default="{ row }">
+          <el-tag>{{ roleLabel(row.role) }}</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column prop="maxSessions" label="接待上限" width="100" />
       <el-table-column label="状态" width="90">
         <template #default="{ row }">
@@ -136,6 +150,11 @@ onMounted(load)
         <el-form-item label="技能组">
           <el-select v-model="form.groupId" clearable placeholder="选择技能组" style="width: 100%">
             <el-option v-for="g in groups" :key="g.id" :label="g.name" :value="g.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="角色">
+          <el-select v-model="form.role" style="width: 100%">
+            <el-option v-for="(label, key) in ROLE_LABEL" :key="key" :label="label" :value="key" />
           </el-select>
         </el-form-item>
         <el-form-item label="接待上限">
